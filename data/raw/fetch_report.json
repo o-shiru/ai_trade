@@ -1,0 +1,29 @@
+{
+  "symbol": "XAUUSD",
+  "minimum_history_days": 365,
+  "generated_at": "2026-03-15T14:21:07Z",
+  "results": [
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "15m",
+      "source": "yahoo_finance",
+      "rows": 3578,
+      "history_days": 58.28,
+      "output": "data/raw/xauusd_15m_raw.csv",
+      "notes": [
+        "bingx_error=ValueError"
+      ]
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "1h",
+      "source": "yahoo_finance",
+      "rows": 899,
+      "history_days": 58.29,
+      "output": "data/raw/xauusd_1h_raw.csv",
+      "notes": [
+        "bingx_error=ValueError"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "symbol": "XAUUSD",
+  "timeframes": ["15m", "1h"],
+  "style": "daytrade",
+  "risk": {
+    "risk_per_trade": 0.01,
+    "max_drawdown": 0.10
+  },
+  "validation": {
+    "backtest_months": 1,
+    "forward_months": 1,
+    "minimum": {
+      "profit_factor": 1.5,
+      "max_drawdown": 0.10,
+      "win_rate": 0.50
+    }
+  },
+  "data": {
+    "timezone": "UTC",
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "source_policy": {
+      "primary": "bingx_api",
+      "fallback": "yahoo_finance",
+      "sufficiency_check": {
+        "enabled": true,
+        "minimum_history_days": 365
+      }
+    }
+  }
+}
