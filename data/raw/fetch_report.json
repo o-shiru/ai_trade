@@ -1,28 +1,22 @@
 {
-  "symbol": "XAUUSD",
+  "symbol": "BTC-USDT",
   "minimum_history_days": 365,
-  "generated_at": "2026-03-15T14:21:07Z",
+  "generated_at": "2026-03-16T06:05:59Z",
   "results": [
     {
-      "symbol": "XAUUSD",
+      "symbol": "BTC-USDT",
       "timeframe": "15m",
-      "source": "yahoo_finance",
-      "rows": 3578,
-      "history_days": 58.28,
-      "output": "data/raw/xauusd_15m_raw.csv",
+      "source": "bingx_api",
+      "fetched_symbol": "BTC-USDT",
+      "rows": 30240,
+      "history_days": 314.99,
+      "output": "data\\raw\\btc-usdt_15m_raw.csv",
       "notes": [
-        "bingx_error=ValueError"
-      ]
-    },
-    {
-      "symbol": "XAUUSD",
-      "timeframe": "1h",
-      "source": "yahoo_finance",
-      "rows": 899,
-      "history_days": 58.29,
-      "output": "data/raw/xauusd_1h_raw.csv",
-      "notes": [
-        "bingx_error=ValueError"
+        "bingx_symbol=BTC-USDT",
+        "bingx_days=314.99",
+        "bingx_insufficient_fallback_to_yahoo",
+        "yahoo_days=0.00",
+        "prefer_bingx_more_rows"
       ]
     }
   ]

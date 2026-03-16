@@ -1,0 +1,40 @@
+{
+  "strategy_id": "hyb_00215",
+  "version": "v2",
+  "symbol": "XAUUSD",
+  "timeframe": "1h",
+  "data_source": {
+    "primary_symbol": "NCCOGOLD2USD-USDT"
+  },
+  "position_sizing": {
+    "stake_fraction_default": 0.30,
+    "stake_fraction_safe": 0.20,
+    "fee_rate_roundtrip": 0.00006
+  },
+  "parameters": {
+    "ema_fast": 21,
+    "ema_slow": 89,
+    "adx_trend_min": 22,
+    "adx_range_max": 18,
+    "trend_sl_atr": 1.8,
+    "trend_rr": 2.0,
+    "trend_max_hold": 12,
+    "range_sl_atr": 0.8,
+    "range_max_hold": 8,
+    "bb_sigma": 2.0,
+    "rsi_low": 35,
+    "rsi_high": 65,
+    "session_start": 11,
+    "session_end": 19,
+    "vol_min": 0.8,
+    "vol_max": 1.8
+  },
+  "oos_reference": {
+    "pf": 2.35097516457696,
+    "dd_pct": 3.6974387179138812,
+    "win_rate_pct": 66.66666666666666,
+    "expectancy_pct_per_trade": 0.3825938290301586,
+    "trades_per_month": 15.523613963039015,
+    "est_apr_pct_at_30pct_stake": 21.045950001816827
+  }
+}

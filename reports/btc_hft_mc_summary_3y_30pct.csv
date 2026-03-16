@@ -1,0 +1,2 @@
+﻿strategy,years,n_sims,initial_capital,stake_frac,trades_per_month_est,trade_samples_oos,final_equity_p10,final_equity_p50,final_equity_p90,final_pnl_p10,final_pnl_p50,final_pnl_p90,prob_profit,prob_drawdown_20pct_or_more
+btc_hft_00034,3,5000,1000.0,0.3,23.17971334068357,73,1372.0223077812366,1566.935766569733,1806.2364710089655,372.02230778123663,566.935766569733,806.2364710089656,1.0,0.0

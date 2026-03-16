@@ -1,0 +1,31 @@
+{
+  "symbol": "BTC-USDT",
+  "timeframes": ["15m"],
+  "style": "hft",
+  "risk": {
+    "risk_per_trade": 0.01,
+    "max_drawdown": 0.15
+  },
+  "validation": {
+    "backtest_months": 3,
+    "forward_months": 1,
+    "minimum": {
+      "profit_factor": 1.4,
+      "max_drawdown": 0.15,
+      "win_rate": 0.48
+    }
+  },
+  "data": {
+    "timezone": "UTC",
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "source_policy": {
+      "primary": "bingx_api",
+      "fallback": "yahoo_finance",
+      "sufficiency_check": {
+        "enabled": true,
+        "minimum_history_days": 365
+      }
+    }
+  }
+}

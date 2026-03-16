@@ -1,0 +1,39 @@
+{
+  "strategy_id": "btc_hft_00034",
+  "version": "v1",
+  "symbol": "BTC-USDT",
+  "exchange": "BingX",
+  "timeframe": "15m",
+  "fee": {
+    "taker_one_way": 0.0005,
+    "roundtrip": 0.001
+  },
+  "position_sizing": {
+    "stake_fraction_default": 0.30,
+    "stake_fraction_safe": 0.20
+  },
+  "parameters": {
+    "adx_trend_min": 32,
+    "adx_range_max": 10,
+    "trend_sl_atr": 1.0,
+    "trend_rr": 3.0,
+    "trend_max_hold": 12,
+    "range_sl_atr": 0.8,
+    "range_max_hold": 6,
+    "bb_sigma": 1.8,
+    "rsi_low": 35,
+    "rsi_high": 65,
+    "session_start": 16,
+    "session_end": 24,
+    "vol_min": 0.9,
+    "vol_max": 2.0
+  },
+  "oos_reference": {
+    "est_apr_pct_at_30pct_stake": 15.21159087136531,
+    "trades_per_month": 23.17971334068357,
+    "pf": 1.5171381309328742,
+    "dd_pct": 5.118137475691952,
+    "win_rate_pct": 42.465753424657535,
+    "expectancy_pct_per_trade_net_fee": 0.1822905161340523
+  }
+}

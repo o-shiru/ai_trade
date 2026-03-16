@@ -1,0 +1,2 @@
+﻿years,n_sims,initial_capital,stake_frac,fee_rate_roundtrip,trades_per_month_est,trade_samples_oos,final_equity_p10,final_equity_p50,final_equity_p90,final_pnl_p10,final_pnl_p50,final_pnl_p90,prob_profit,prob_drawdown_20pct_or_more
+3,5000,1000.0,0.3,6e-05,13.305954825462011,18,1481.4125341386377,1623.6437170166196,1780.1759689044457,481.4125341386377,623.6437170166197,780.1759689044457,1.0,0.0

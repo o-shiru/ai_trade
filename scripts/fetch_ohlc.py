@@ -94,6 +94,21 @@ def normalize_timeframe_for_bingx(tf: str) -> str:
     return mapping[tf]
 
 
+def timeframe_to_ms(tf: str) -> int:
+    mapping = {
+        "1m": 60_000,
+        "5m": 5 * 60_000,
+        "15m": 15 * 60_000,
+        "30m": 30 * 60_000,
+        "1h": 60 * 60_000,
+        "4h": 4 * 60 * 60_000,
+        "1d": 24 * 60 * 60_000,
+    }
+    if tf not in mapping:
+        raise ValueError(f"unsupported timeframe to ms: {tf}")
+    return mapping[tf]
+
+
 def http_get_json(
     url: str,
     headers: Optional[Dict[str, str]] = None,
@@ -184,7 +199,15 @@ def parse_bingx_candles(payload: dict) -> List[Candle]:
     return [dedup[k] for k in sorted(dedup.keys())]
 
 
-def fetch_bingx(symbol: str, timeframe: str, start_ms: int, end_ms: int, limit: int = 1000) -> List[Candle]:
+def bingx_symbol_candidates(symbol: str) -> List[str]:
+    s = symbol.upper().replace("/", "")
+    # Use only NCCOGOLD feed for XAUUSD-equivalent.
+    if s == "XAUUSD":
+        return ["NCCOGOLD2USD-USDT"]
+    return [symbol]
+
+
+def fetch_bingx(symbol: str, timeframe: str, start_ms: int, end_ms: int, limit: int = 1000) -> Tuple[List[Candle], str]:
     base = os.getenv("BINGX_BASE_URL", "https://open-api.bingx.com")
     endpoint = os.getenv("BINGX_KLINES_ENDPOINT", "/openApi/swap/v3/quote/klines")
     endpoint_candidates = [endpoint, "/openApi/swap/v2/quote/klines", "/openApi/spot/v1/market/kline"]
@@ -195,47 +218,43 @@ def fetch_bingx(symbol: str, timeframe: str, start_ms: int, end_ms: int, limit: 
         headers["X-BX-APIKEY"] = api_key
 
     interval = normalize_timeframe_for_bingx(timeframe)
-    cursor = start_ms
-    all_rows: Dict[int, Candle] = {}
+    tf_ms = timeframe_to_ms(timeframe)
+    # Keep each request range reasonably small, otherwise some symbols return empty.
+    chunk_ms = min((limit - 5) * tf_ms, 7 * 24 * 60 * 60 * 1000)
+    if chunk_ms <= 0:
+        chunk_ms = 3 * 24 * 60 * 60 * 1000
 
-    for ep in endpoint_candidates:
-        cursor = start_ms
-        all_rows = {}
-        try:
-            while cursor < end_ms:
-                query = urlencode(
-                    {
-                        "symbol": symbol,
-                        "interval": interval,
-                        "startTime": cursor,
-                        "endTime": end_ms,
-                        "limit": limit,
-                    }
-                )
-                url = f"{base}{ep}?{query}"
-                payload = http_get_json(url, headers=headers)
-                candles = parse_bingx_candles(payload)
-                if not candles:
-                    break
-
-                for c in candles:
-                    all_rows[c.ts] = c
-
-                last_ts = candles[-1].ts
-                if last_ts <= cursor:
-                    break
-                cursor = last_ts + 1
-
-                # Small sleep to reduce API pressure.
-                time.sleep(0.08)
-            if all_rows:
-                return [all_rows[k] for k in sorted(all_rows.keys()) if start_ms <= k <= end_ms]
-        except HTTPError as exc:
-            if exc.code == 404:
-                continue
-            raise
-
-    return []
+    for bx_symbol in bingx_symbol_candidates(symbol):
+        for ep in endpoint_candidates:
+            all_rows: Dict[int, Candle] = {}
+            try:
+                cur = start_ms
+                while cur < end_ms:
+                    nxt = min(cur + chunk_ms, end_ms)
+                    query = urlencode(
+                        {
+                            "symbol": bx_symbol,
+                            "interval": interval,
+                            "startTime": cur,
+                            "endTime": nxt,
+                            "limit": limit,
+                        }
+                    )
+                    url = f"{base}{ep}?{query}"
+                    payload = http_get_json(url, headers=headers)
+                    candles = parse_bingx_candles(payload)
+                    for c in candles:
+                        if start_ms <= c.ts <= end_ms:
+                            all_rows[c.ts] = c
+                    cur = nxt + 1
+                    time.sleep(0.06)
+                if all_rows:
+                    return [all_rows[k] for k in sorted(all_rows.keys())], bx_symbol
+            except HTTPError as exc:
+                if exc.code == 404:
+                    continue
+                raise
+    return [], ""
 
 
 def yahoo_symbols(symbol: str) -> List[str]:
@@ -376,6 +395,17 @@ def write_csv(path: Path, candles: List[Candle]) -> None:
             )
 
 
+def count_existing_rows(path: Path) -> int:
+    if not path.exists():
+        return 0
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as f:
+            # minus header
+            return max(sum(1 for _ in f) - 1, 0)
+    except OSError:
+        return 0
+
+
 def fetch_with_policy(symbol: str, timeframe: str, min_days: int, raw_dir: Path) -> dict:
     end_dt = now_utc()
     # Ask for an additional margin to improve chance of meeting min_days.
@@ -384,11 +414,15 @@ def fetch_with_policy(symbol: str, timeframe: str, min_days: int, raw_dir: Path)
     end_ms = to_ms(end_dt)
 
     used_source = ""
+    used_symbol = symbol
     notes = []
 
     try:
-        bingx = fetch_bingx(symbol, timeframe, start_ms, end_ms)
+        bingx, bingx_symbol = fetch_bingx(symbol, timeframe, start_ms, end_ms)
         days = history_days(bingx)
+        if bingx_symbol:
+            used_symbol = bingx_symbol
+        notes.append(f"bingx_symbol={used_symbol}")
         notes.append(f"bingx_days={days:.2f}")
         if is_sufficient(bingx, min_days):
             used_source = "bingx_api"
@@ -396,22 +430,40 @@ def fetch_with_policy(symbol: str, timeframe: str, min_days: int, raw_dir: Path)
         else:
             notes.append("bingx_insufficient_fallback_to_yahoo")
             yahoo = fetch_yahoo(symbol, timeframe, start_ms, end_ms)
-            used_source = "yahoo_finance"
-            candles = yahoo
+            yahoo_days = history_days(yahoo)
+            notes.append(f"yahoo_days={yahoo_days:.2f}")
+            if len(bingx) > len(yahoo):
+                used_source = "bingx_api"
+                candles = bingx
+                notes.append("prefer_bingx_more_rows")
+            elif len(yahoo) == 0 and len(bingx) > 0:
+                used_source = "bingx_api"
+                candles = bingx
+                notes.append("prefer_bingx_yahoo_empty")
+            else:
+                used_source = "yahoo_finance"
+                used_symbol = symbol
+                candles = yahoo
     except (HTTPError, URLError, TimeoutError, ValueError) as exc:
         notes.append(f"bingx_error={type(exc).__name__}")
         yahoo = fetch_yahoo(symbol, timeframe, start_ms, end_ms)
         used_source = "yahoo_finance"
+        used_symbol = symbol
         candles = yahoo
 
     out_name = f"{format_raw_symbol(symbol)}_{timeframe}_raw.csv"
     output_path = raw_dir / out_name
-    write_csv(output_path, candles)
+    prev_rows = count_existing_rows(output_path)
+    if len(candles) == 0 and prev_rows > 0:
+        notes.append(f"keep_existing_raw_rows={prev_rows}")
+    else:
+        write_csv(output_path, candles)
 
     return {
         "symbol": symbol,
         "timeframe": timeframe,
         "source": used_source,
+        "fetched_symbol": used_symbol,
         "rows": len(candles),
         "history_days": round(history_days(candles), 2),
         "output": str(output_path),

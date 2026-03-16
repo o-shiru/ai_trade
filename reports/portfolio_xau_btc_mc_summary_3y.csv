@@ -1,0 +1,2 @@
+﻿portfolio,years,n_sims,initial_capital,btc_stake_frac,xau_stake_frac,btc_trades_per_month_est,xau_trades_per_month_est,btc_trade_samples_oos,xau_trade_samples_oos,final_equity_p10,final_equity_p50,final_equity_p90,final_pnl_p10,final_pnl_p50,final_pnl_p90,prob_profit,prob_drawdown_20pct_or_more
+xau_hyb_00215_plus_btc_hft_00034,3,5000,1000.0,0.3,0.3,23.17971334068357,15.523613963039015,73,21,2448.857840707526,2932.0162705137873,3548.3446103687324,1448.8578407075258,1932.0162705137873,2548.3446103687324,1.0,0.0
